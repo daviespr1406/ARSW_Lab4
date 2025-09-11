@@ -2,6 +2,98 @@
 
 ### Arquitecturas de Software
 
+# Blueprints API - ARSW Lab
+
+Este proyecto es una aplicación **Spring Boot** desarrollada como parte del curso **ARSW (Arquitecturas de Software)**.  
+El objetivo es exponer una API REST para gestionar planos (**blueprints**) con persistencia en memoria, servicios, filtros y controladores.
+
+---
+## 📂 Estructura del proyecto
+El proyecto sigue la estructura estándar de un proyecto Maven:
+
+```
+edu.eci.arsw
+└── blueprints
+├── controllers
+│ ├── BlueprintAPIController # Controlador REST principal
+│ └── ResourceNotFoundException # Excepción para recursos no encontrados
+│
+├── filters
+│ ├── impl
+│ │ ├── RedundancyFilter # Filtro que elimina puntos redundantes
+│ │ └── SubsamplingFilter # Filtro que submuestrea los puntos
+│ └── BlueprintFilter # Interfaz genérica para filtros
+│
+├── model
+│ ├── Blueprint # Entidad principal Blueprint
+│ └── Point # Entidad que representa un punto (x, y)
+│
+├── persistence
+│ ├── impl
+│ │ ├── InMemoryBlueprintPersistence # Persistencia en memoria
+│ │ └── Tuple # Clase de apoyo
+│ ├── BlueprintNotFoundException # Excepción para Blueprint no encontrado
+│ ├── BlueprintPersistenceException # Excepción genérica de persistencia
+│ └── BlueprintsPersistence # Interfaz de persistencia
+│
+├── services
+│ ├── impl
+│ │ └── BlueprintServicesImpl # Implementación del servicio
+│ └── BlueprintServices # Interfaz de servicios
+│
+└── blueprintapi
+└── Application # Clase principal de Spring Boot
+```
+
+---
+
+## Requisitos
+
+- **Java 17+**
+- **Maven 3.8+**
+- **Spring Boot**
+- **JUnit 5** (para pruebas)
+
+---
+
+## Ejecución del proyecto
+
+Compilar y ejecutar con Maven:
+
+```bash
+mvn clean install
+mvn spring-boot:run
+```
+La aplicación se ejecutará en `http://localhost:8080`.
+
+Obtener todos los blueprints
+
+```powershell
+curl.exe -i -X GET http://localhost:8080/blueprints
+```
+
+Obtener planos por autor
+```powershell
+curl.exe -i -X GET http://localhost:8080/blueprints/{author}
+```
+Obtener un plano específico
+```powershell
+curl.exe -i -X GET http://localhost:8080/blueprints/{author}/{name}
+```
+Crear un nuevo blueprint
+```powershell
+curl.exe -i -X POST ^
+-H "Content-Type: application/json" ^
+-d "{\"author\":\"luisa\",\"name\":\"plano-nuevo\",\"points\":[{\"x\":1,\"y\":2},{\"x\":3,\"y\":4}]}" ^
+http://localhost:8080/blueprints
+```
+
+---
+## Imagenes dw ejecucion
+![GET](img/1.png)
+
+![Post](img/2.png)
+
 
 
 #### API REST para la gestión de planos.
@@ -130,3 +222,6 @@ Escriba su análisis y la solución aplicada en el archivo ANALISIS_CONCURRENCIA
 	* En el código, y en las respuestas del archivo de texto, se tuvo en cuenta:
 		* La colección usada en InMemoryBlueprintPersistence no es Thread-safe (se debió cambiar a una con esta condición).
 		* El método que agrega un nuevo plano está sujeta a una condición de carrera, pues la consulta y posterior agregación (condicionada a la anterior) no se realizan de forma atómica. Si como solución usa un bloque sincronizado, se evalúa como R. Si como solución se usaron los métodos de agregación condicional atómicos (por ejemplo putIfAbsent()) de la colección 'Thread-Safe' usada, se evalúa como B.
+
+## Autor
+* David Santiago Espinosa Rojas

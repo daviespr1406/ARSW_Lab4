@@ -1,28 +1,44 @@
 package edu.eci.arsw.blueprints.test.services;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import edu.eci.arsw.blueprints.persistence.impl.BlueprintServicesImpl;
+import edu.eci.arsw.blueprints.services.BlueprintServices;
+import edu.eci.arsw.blueprints.model.Blueprint;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
 
-@RunWith(SpringRunner.class)
-@SpringBootTest()
-public class ApplicationServicesTests {
+import java.util.Set;
 
-    
-    //RestaurantOrderServicesStub ros;
+import static org.junit.jupiter.api.Assertions.*;
 
-    
+@SpringBootTest
+class ApplicationServicesTests {
+
+    @Autowired
+    private BlueprintServicesImpl blueprintsServices;
+
+
     @Test
-    public void contextLoads() {
-        
-        
-        
-        
+    void contextLoads() {
+        assertNotNull(blueprintsServices, "BlueprintsServices should be loaded in Spring context");
     }
 
+    @Test
+    void shouldRegisterBlueprint() throws Exception {
+        Blueprint bp = new Blueprint("david", "testBlueprint", null);
+        blueprintsServices.addBlueprint(bp);
+
+        Set<Blueprint> byAuthor = blueprintsServices.getBlueprintsByAuthor("david");
+        assertTrue(byAuthor.stream().anyMatch(b -> b.getName().equals("testBlueprint")));
+    }
+
+    /**
+     * Verifica que buscar un blueprint inexistente lance excepción.
+     */
+    @Test
+    void shouldThrowWhenBlueprintNotFound() {
+        assertThrows(Exception.class, () -> {
+            blueprintsServices.getBlueprint("ghostAuthor", "ghostName");
+        });
+    }
 }
